@@ -11,15 +11,16 @@ import {
 } from "@/types/animal";
 
 interface AnimalFormProps {
-  onSubmit: (animal: AnimalCreate) => Promise<void>;
   animal?: Animal;
+  onSubmit: (
+    animal: AnimalCreate
+  ) => Promise<void>;
 }
 
 export default function AnimalForm({
-  onSubmit,
   animal,
+  onSubmit,
 }: AnimalFormProps) {
-
   const [form, setForm] = useState<AnimalCreate>({
     name: "",
     description: "",
@@ -34,6 +35,12 @@ export default function AnimalForm({
         name: animal.name,
         description: animal.description,
         category: animal.category,
+      });
+    } else {
+      setForm({
+        name: "",
+        description: "",
+        category: "",
       });
     }
   }, [animal]);
@@ -52,14 +59,6 @@ export default function AnimalForm({
   ) {
     e.preventDefault();
 
-    if (
-      !form.name.trim() ||
-      !form.description.trim() ||
-      !form.category.trim()
-    ) {
-      return;
-    }
-
     try {
       setLoading(true);
 
@@ -72,81 +71,71 @@ export default function AnimalForm({
           category: "",
         });
       }
-
     } finally {
       setLoading(false);
     }
   }
 
-  const isEditing = Boolean(animal);
-
   return (
     <form
       onSubmit={handleSubmit}
       className="
-        rounded-xl
-        border
-        border-zinc-800
-        bg-zinc-900
-        p-6
-        shadow-lg
         flex
         flex-col
-        gap-5
+        gap-4
       "
     >
-
-      <h2 className="
-        text-2xl
-        font-bold
-        text-red-500
-      ">
-        {isEditing
-          ? "Modifier un animal 🐾"
-          : "Ajouter un animal 🐾"
-        }
+      <h2
+        className="
+          text-2xl
+          font-bold
+          text-red-500
+        "
+      >
+        {animal
+          ? "Modifier un animal"
+          : "Ajouter un animal"}
       </h2>
 
       <Input
         label="Nom"
         name="name"
-        placeholder="Lion"
         value={form.name}
         onChange={handleChange}
+        placeholder="Lion"
         required
       />
 
       <Input
         label="Description"
         name="description"
-        placeholder="Grand félin sauvage"
         value={form.description}
         onChange={handleChange}
+        placeholder="Description..."
         required
       />
 
       <Input
         label="Catégorie"
         name="category"
-        placeholder="Mammifère"
         value={form.category}
         onChange={handleChange}
+        placeholder="Mammifère"
         required
       />
 
       <Button
         type="submit"
         disabled={loading}
-        variant={isEditing ? "secondary" : "primary"}
       >
         {loading
-          ? "Enregistrement..."
-          : isEditing
-            ? "Sauvegarder"
-            : "Ajouter"
-        }
+          ? animal
+            ? "Modification..."
+            : "Ajout..."
+          : animal
+          ? "Modifier"
+          : "Ajouter"}
       </Button>
-
     </form>
   );
 }
