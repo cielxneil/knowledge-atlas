@@ -79,7 +79,11 @@ export function useAnimals() {
   }
 
   useEffect(() => {
-    loadAnimals();
+  async function init() {
+    await loadAnimals();
+  }
+
+  init();
   }, []);
 
   return {
