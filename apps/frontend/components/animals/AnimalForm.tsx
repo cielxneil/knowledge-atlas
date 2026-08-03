@@ -17,35 +17,52 @@ export default function AnimalForm({
   onSubmit,
 }: AnimalFormProps) {
 
+  // Etat du formulaire de connaissance
   const [form, setForm] = useState<AnimalCreate>({
     name: animal?.name ?? "",
     description: animal?.description ?? "",
     category: animal?.category ?? "",
+    habitat: animal?.habitat ?? "",
+    characteristics: animal?.characteristics ?? [],
   });
+
+  // Champ temporaire pour ajouter une particularité
+  const [characteristic, setCharacteristic] = useState("");
 
   const [loading, setLoading] = useState(false);
 
-  function handleChange(
-    e: React.ChangeEvent<HTMLInputElement>
-  ) {
+  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
     setForm({
       ...form,
       [e.target.name]: e.target.value,
     });
   }
 
-  async function handleSubmit(
-    e: React.FormEvent
-  ) {
-    e.preventDefault();
+  function addCharacteristic() {
+    if (!characteristic.trim()) return;
 
-    if (
-      !form.name.trim() ||
-      !form.description.trim() ||
-      !form.category.trim()
-    ) {
-      return;
-    }
+    setForm({
+      ...form,
+      characteristics: [
+        ...(form.characteristics ?? []),
+        characteristic,
+      ],
+    });
+
+    setCharacteristic("");
+  }
+
+  function removeCharacteristic(index: number) {
+    setForm({
+      ...form,
+      characteristics: form.characteristics?.filter(
+        (_, i) => i !== index
+      ),
+    });
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
 
     try {
       setLoading(true);
@@ -57,9 +74,10 @@ export default function AnimalForm({
           name: "",
           description: "",
           category: "",
+          habitat: "",
+          characteristics: [],
         });
       }
-
     } finally {
       setLoading(false);
     }
@@ -71,22 +89,18 @@ export default function AnimalForm({
       className="
         rounded-xl
         border
-        bg-white
+        border-red-900
+        bg-zinc-900
         p-6
-        shadow-sm
+        shadow-lg
         flex
         flex-col
-        gap-4
+        gap-5
       "
     >
-
-      <h2 className="
-        text-2xl
-        font-bold
-        text-gray-900
-      ">
+      <h2 className="text-2xl font-bold text-red-500">
         {animal
-          ? "Modifier un animal"
+          ? "Modifier une connaissance"
           : "Ajouter un animal 🐾"}
       </h2>
 
@@ -117,17 +131,85 @@ export default function AnimalForm({
         required
       />
 
-      <Button
-        type="submit"
-        disabled={loading}
-      >
+      <Input
+        label="Habitat"
+        name="habitat"
+        placeholder="Savane africaine"
+        value={form.habitat ?? ""}
+        onChange={handleChange}
+      />
+
+      <div>
+        <label className="block mb-2 text-white font-semibold">
+          Particularités
+        </label>
+
+        <div className="flex gap-2">
+          <input
+            value={characteristic}
+            onChange={(e) => setCharacteristic(e.target.value)}
+            placeholder="Ex: Prédateur alpha"
+            className="
+              flex-1
+              rounded-lg
+              bg-black
+              border
+              border-red-900
+              px-3
+              py-2
+              text-white
+            "
+          />
+
+          <button
+            type="button"
+            onClick={addCharacteristic}
+            className="
+              rounded-lg
+              bg-red-600
+              px-4
+              text-white
+            "
+          >
+            +
+          </button>
+        </div>
+
+        <ul className="mt-3 space-y-2">
+          {form.characteristics?.map((item, index) => (
+            <li
+              key={index}
+              className="
+                flex
+                justify-between
+                rounded-lg
+                bg-black
+                px-3
+                py-2
+                text-gray-300
+              "
+            >
+              {item}
+
+              <button
+                type="button"
+                onClick={() => removeCharacteristic(index)}
+                className="text-red-400"
+              >
+                ×
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <Button type="submit" disabled={loading}>
         {loading
           ? "Enregistrement..."
           : animal
             ? "Modifier"
             : "Ajouter"}
       </Button>
-
     </form>
   );
 }

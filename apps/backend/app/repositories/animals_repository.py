@@ -1,7 +1,13 @@
+import json
+
 from app.db.connection import get_conn
 
 
 def get_all_animals():
+    """
+    Retourne tous les animaux.
+    """
+
     conn = get_conn()
     cur = conn.cursor()
 
@@ -10,7 +16,9 @@ def get_all_animals():
             id,
             name,
             description,
-            category
+            category,
+            habitat,
+            characteristics
         FROM animals
         ORDER BY id
     """)
@@ -24,6 +32,10 @@ def get_all_animals():
 
 
 def get_animal_by_id(animal_id: int):
+    """
+    Retourne un animal à partir de son identifiant.
+    """
+
     conn = get_conn()
     cur = conn.cursor()
 
@@ -32,9 +44,11 @@ def get_animal_by_id(animal_id: int):
             id,
             name,
             description,
-            category
+            category,
+            habitat,
+            characteristics
         FROM animals
-        WHERE id=%s
+        WHERE id = %s
     """, (animal_id,))
 
     row = cur.fetchone()
@@ -45,15 +59,37 @@ def get_animal_by_id(animal_id: int):
     return row
 
 
-def create_animal(name, description, category):
+def create_animal(
+    name,
+    description,
+    category,
+    habitat,
+    characteristics
+):
+    """
+    Ajoute un nouvel animal.
+    """
+
     conn = get_conn()
     cur = conn.cursor()
 
     cur.execute("""
-        INSERT INTO animals(name, description, category)
-        VALUES(%s,%s,%s)
+        INSERT INTO animals (
+            name,
+            description,
+            category,
+            habitat,
+            characteristics
+        )
+        VALUES (%s, %s, %s, %s, %s)
         RETURNING id
-    """, (name, description, category))
+    """, (
+        name,
+        description,
+        category,
+        habitat,
+        json.dumps(characteristics)
+    ))
 
     animal_id = cur.fetchone()[0]
 
@@ -65,21 +101,36 @@ def create_animal(name, description, category):
     return animal_id
 
 
-def update_animal(animal_id, name, description, category):
+def update_animal(
+    animal_id,
+    name,
+    description,
+    category,
+    habitat,
+    characteristics
+):
+    """
+    Met à jour un animal.
+    """
+
     conn = get_conn()
     cur = conn.cursor()
 
     cur.execute("""
         UPDATE animals
         SET
-            name=%s,
-            description=%s,
-            category=%s
-        WHERE id=%s
+            name = %s,
+            description = %s,
+            category = %s,
+            habitat = %s,
+            characteristics = %s
+        WHERE id = %s
     """, (
         name,
         description,
         category,
+        habitat,
+        json.dumps(characteristics),
         animal_id
     ))
 
@@ -94,12 +145,16 @@ def update_animal(animal_id, name, description, category):
 
 
 def delete_animal(animal_id):
+    """
+    Supprime un animal.
+    """
+
     conn = get_conn()
     cur = conn.cursor()
 
     cur.execute("""
         DELETE FROM animals
-        WHERE id=%s
+        WHERE id = %s
     """, (animal_id,))
 
     deleted = cur.rowcount

@@ -1,26 +1,32 @@
-from fastapi import HTTPException
-
-from app.models.animal import Animal, AnimalCreate, AnimalUpdate
+from app.models.animal import Animal
 from app.repositories.animals_repository import (
-    create_animal,
-    delete_animal,
     get_all_animals,
     get_animal_by_id,
+    create_animal,
     update_animal,
+    delete_animal,
 )
 
 
+def _build_animal(row):
+    return Animal(
+        id=row["id"],
+        name=row["name"],
+        description=row["description"],
+        category=row["category"],
+        habitat=row["habitat"],
+        characteristics=row["characteristics"] or [],
+        scientific_name=row.get("scientific_name"),
+        image_url=row.get("image_url"),
+    )
+
+
 def get_animals():
-    rows = get_all_animals()
+    animals = get_all_animals()
 
     return [
-        Animal(
-            id=row[0],
-            name=row[1],
-            description=row[2],
-            category=row[3],
-        )
-        for row in rows
+        _build_animal(row)
+        for row in animals
     ]
 
 
@@ -28,44 +34,25 @@ def get_animal(animal_id: int):
     row = get_animal_by_id(animal_id)
 
     if row is None:
-        raise HTTPException(status_code=404, detail="Animal not found")
+        return None
 
-    return Animal(
-        id=row[0],
-        name=row[1],
-        description=row[2],
-        category=row[3],
-    )
+    return _build_animal(row)
 
 
-def create_new_animal(animal: AnimalCreate):
-    animal_id = create_animal(
-        animal.name,
-        animal.description,
-        animal.category,
-    )
+def add_animal(animal_data):
+    row = create_animal(animal_data)
 
-    return get_animal(animal_id)
+    return _build_animal(row)
 
 
-def update_existing_animal(animal_id: int, animal: AnimalUpdate):
-    updated = update_animal(
-        animal_id,
-        animal.name,
-        animal.description,
-        animal.category,
-    )
+def edit_animal(animal_id: int, animal_data):
+    row = update_animal(animal_id, animal_data)
 
-    if updated == 0:
-        raise HTTPException(status_code=404, detail="Animal not found")
+    if row is None:
+        return None
 
-    return get_animal(animal_id)
+    return _build_animal(row)
 
 
-def delete_existing_animal(animal_id: int):
-    deleted = delete_animal(animal_id)
-
-    if deleted == 0:
-        raise HTTPException(status_code=404, detail="Animal not found")
-
-    return {"message": "Animal deleted successfully"}
+def remove_animal(animal_id: int):
+    return delete_animal(animal_id)
