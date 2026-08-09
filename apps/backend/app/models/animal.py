@@ -5,31 +5,36 @@ from pydantic import BaseModel, Field
 
 class Animal(BaseModel):
     """
-    Représente un animal enregistré dans Knowledge Atlas.
+    Représente un animal retourné par l'API.
 
-    Pour le moment, il s'agit d'une entité Animal.
-    Plus tard, cette structure évoluera vers une entité générique
-    (Entity) afin de gérer d'autres domaines comme les plantes,
-    les insectes, les personnages historiques ou les lieux.
+    Cette structure va évoluer plus tard vers une Entity
+    générale pour Knowledge Atlas.
     """
 
-    # Identifiant unique
     id: int
 
     # Nom de l'animal
+    # Exemple : Lion, Shark, Elephant
     name: str
 
     # Description générale
     description: Optional[str] = None
 
     # Catégorie biologique
+    # Exemple : Mammifère, Poisson, Insecte
     category: str
 
-    # Habitat naturel
+    # Milieu naturel
+    # Exemple : Océan, Savane, Forêt tropicale
     habitat: Optional[str] = None
 
-    # Liste des principales caractéristiques
-    characteristics: list[str] = Field(default_factory=list)
+    # Liste des particularités
+    # Exemple :
+    # [
+    #     "Prédateur",
+    #     "Excellent nageur"
+    # ]
+    characteristics: list[str] = []
 
 
 class AnimalCreate(BaseModel):
@@ -37,27 +42,43 @@ class AnimalCreate(BaseModel):
     Données nécessaires pour créer un animal.
     """
 
-    name: str = Field(..., min_length=2, max_length=100)
+    name: str = Field(
+        ...,
+        min_length=2,
+        max_length=100,
+    )
 
     description: Optional[str] = None
 
-    category: str = Field(..., min_length=2, max_length=50)
+    category: str = Field(
+        ...,
+        min_length=2,
+        max_length=50,
+    )
 
     habitat: Optional[str] = None
 
-    characteristics: list[str] = Field(default_factory=list)
+    characteristics: list[str] = []
 
 
 class AnimalUpdate(BaseModel):
     """
-    Données pouvant être modifiées.
+    Données modifiables lors d'une mise à jour.
     """
 
-    name: Optional[str] = Field(None, min_length=2, max_length=100)
+    name: Optional[str] = Field(
+        None,
+        min_length=2,
+        max_length=100,
+    )
 
     description: Optional[str] = None
 
-    category: Optional[str] = Field(None, min_length=2, max_length=50)
+    category: Optional[str] = Field(
+        None,
+        min_length=2,
+        max_length=50,
+    )
 
     habitat: Optional[str] = None
 

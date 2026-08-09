@@ -1,5 +1,7 @@
 import Link from "next/link";
+
 import { getAnimal } from "@/services/animal.service";
+
 
 interface PageProps {
   params: Promise<{
@@ -7,12 +9,15 @@ interface PageProps {
   }>;
 }
 
+
 export default async function AnimalDetailPage({
   params,
 }: PageProps) {
 
   const { id } = await params;
+
   const animal = await getAnimal(Number(id));
+
 
   return (
     <main
@@ -140,6 +145,8 @@ export default async function AnimalDetailPage({
 
             </div>
 
+
+
             <div
               className="
                 rounded-lg
@@ -164,9 +171,15 @@ export default async function AnimalDetailPage({
 
             </div>
 
+
           </div>
+
+
         </section>
+
       </div>
+
+
     </main>
   );
 }

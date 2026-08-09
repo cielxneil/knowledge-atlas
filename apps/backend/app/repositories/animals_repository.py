@@ -1,62 +1,61 @@
 import json
 
+from psycopg2.extras import RealDictCursor
+
 from app.db.connection import get_conn
 
 
 def get_all_animals():
-    """
-    Retourne tous les animaux.
-    """
-
     conn = get_conn()
-    cur = conn.cursor()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
 
-    cur.execute("""
-        SELECT
-            id,
-            name,
-            description,
-            category,
-            habitat,
-            characteristics
-        FROM animals
-        ORDER BY id
-    """)
+    try:
+        cur.execute(
+            """
+            SELECT
+                id,
+                name,
+                description,
+                category,
+                habitat,
+                characteristics
+            FROM animals
+            ORDER BY id
+            """
+        )
 
-    rows = cur.fetchall()
+        return cur.fetchall()
 
-    cur.close()
-    conn.close()
-
-    return rows
+    finally:
+        cur.close()
+        conn.close()
 
 
 def get_animal_by_id(animal_id: int):
-    """
-    Retourne un animal à partir de son identifiant.
-    """
-
     conn = get_conn()
-    cur = conn.cursor()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
 
-    cur.execute("""
-        SELECT
-            id,
-            name,
-            description,
-            category,
-            habitat,
-            characteristics
-        FROM animals
-        WHERE id = %s
-    """, (animal_id,))
+    try:
+        cur.execute(
+            """
+            SELECT
+                id,
+                name,
+                description,
+                category,
+                habitat,
+                characteristics
+            FROM animals
+            WHERE id = %s
+            """,
+            (animal_id,),
+        )
 
-    row = cur.fetchone()
+        return cur.fetchone()
 
-    cur.close()
-    conn.close()
-
-    return row
+    finally:
+        cur.close()
+        conn.close()
 
 
 def create_animal(
@@ -64,41 +63,54 @@ def create_animal(
     description,
     category,
     habitat,
-    characteristics
+    characteristics,
 ):
-    """
-    Ajoute un nouvel animal.
-    """
-
     conn = get_conn()
-    cur = conn.cursor()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
 
-    cur.execute("""
-        INSERT INTO animals (
-            name,
-            description,
-            category,
-            habitat,
-            characteristics
+    try:
+        cur.execute(
+            """
+            INSERT INTO animals (
+                name,
+                description,
+                category,
+                habitat,
+                characteristics
+            )
+            VALUES (%s, %s, %s, %s, %s)
+            RETURNING
+                id,
+                name,
+                description,
+                category,
+                habitat,
+                characteristics
+            """,
+            (
+                name,
+                description,
+                category,
+                habitat,
+                json.dumps(characteristics)
+                if characteristics is not None
+                else None,
+            ),
         )
-        VALUES (%s, %s, %s, %s, %s)
-        RETURNING id
-    """, (
-        name,
-        description,
-        category,
-        habitat,
-        json.dumps(characteristics)
-    ))
 
-    animal_id = cur.fetchone()[0]
+        row = cur.fetchone()
 
-    conn.commit()
+        conn.commit()
 
-    cur.close()
-    conn.close()
+        return row
 
-    return animal_id
+    except Exception:
+        conn.rollback()
+        raise
+
+    finally:
+        cur.close()
+        conn.close()
 
 
 def update_animal(
@@ -107,61 +119,80 @@ def update_animal(
     description,
     category,
     habitat,
-    characteristics
+    characteristics,
 ):
-    """
-    Met à jour un animal.
-    """
+    conn = get_conn()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
 
+    try:
+        cur.execute(
+            """
+            UPDATE animals
+            SET
+                name = %s,
+                description = %s,
+                category = %s,
+                habitat = %s,
+                characteristics = %s
+            WHERE id = %s
+            RETURNING
+                id,
+                name,
+                description,
+                category,
+                habitat,
+                characteristics
+            """,
+            (
+                name,
+                description,
+                category,
+                habitat,
+                json.dumps(characteristics)
+                if characteristics is not None
+                else None,
+                animal_id,
+            ),
+        )
+
+        row = cur.fetchone()
+
+        conn.commit()
+
+        return row
+
+    except Exception:
+        conn.rollback()
+        raise
+
+    finally:
+        cur.close()
+        conn.close()
+
+
+def delete_animal(animal_id: int):
     conn = get_conn()
     cur = conn.cursor()
 
-    cur.execute("""
-        UPDATE animals
-        SET
-            name = %s,
-            description = %s,
-            category = %s,
-            habitat = %s,
-            characteristics = %s
-        WHERE id = %s
-    """, (
-        name,
-        description,
-        category,
-        habitat,
-        json.dumps(characteristics),
-        animal_id
-    ))
+    try:
+        cur.execute(
+            """
+            DELETE FROM animals
+            WHERE id = %s
+            """,
+            (animal_id,),
+        )
 
-    updated = cur.rowcount
+        deleted = cur.rowcount
 
-    conn.commit()
+        conn.commit()
 
-    cur.close()
-    conn.close()
+        return deleted
 
-    return updated
+    except Exception:
+        conn.rollback()
+        raise
 
-
-def delete_animal(animal_id):
-    """
-    Supprime un animal.
-    """
-
-    conn = get_conn()
-    cur = conn.cursor()
-
-    cur.execute("""
-        DELETE FROM animals
-        WHERE id = %s
-    """, (animal_id,))
-
-    deleted = cur.rowcount
-
-    conn.commit()
-
-    cur.close()
-    conn.close()
-
-    return deleted
+    finally:
+        cur.close()
+        conn.close()
