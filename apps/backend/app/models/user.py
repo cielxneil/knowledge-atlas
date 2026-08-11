@@ -1,57 +1,46 @@
 from datetime import datetime
-from pydantic import BaseModel, Field
 
+from pydantic import BaseModel, EmailStr, Field
+
+
+# ============================================================
+# User response
+# ============================================================
 
 class User(BaseModel):
-    """
-    Utilisateur retourné par l'API.
-    """
-
     id: int
-    email: str
+    email: EmailStr
     created_at: datetime
 
 
+# ============================================================
+# User registration
+# ============================================================
+
 class UserCreate(BaseModel):
-    """
-    Données nécessaires pour créer un utilisateur.
-    """
-
-    email: str = Field(
-        ...,
-        min_length=5,
-        max_length=255,
-    )
-
+    email: EmailStr
     password: str = Field(
-        ...,
         min_length=8,
         max_length=128,
     )
 
+
+# ============================================================
+# User login
+# ============================================================
 
 class UserLogin(BaseModel):
-    """
-    Données nécessaires pour se connecter.
-    """
-
-    email: str = Field(
-        ...,
-        min_length=5,
-        max_length=255,
-    )
-
+    email: EmailStr
     password: str = Field(
-        ...,
         min_length=8,
         max_length=128,
     )
 
 
-class Token(BaseModel):
-    """
-    Réponse retournée après authentification.
-    """
+# ============================================================
+# Authentication token
+# ============================================================
 
+class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
