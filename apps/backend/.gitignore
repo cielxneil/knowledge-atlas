@@ -1,3 +1,27 @@
+# Dependencies
+
 .venv/
+apps/backend/.venv/
+apps/frontend/node_modules/
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+
+# Next.js
+apps/frontend/.next/
+apps/frontend/out/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# TypeScript
+*.tsbuildinfo
+
+# Logs
+*.log
+
+# Local database backups
+database/backup-*.sql

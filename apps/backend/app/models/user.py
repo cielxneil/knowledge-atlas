@@ -4,21 +4,34 @@ from pydantic import BaseModel, EmailStr, Field
 
 
 # ============================================================
-# User response
+# User
 # ============================================================
 
+
 class User(BaseModel):
+    """
+    Représente un utilisateur retourné par l'API.
+    """
+
     id: int
+
     email: EmailStr
+
     created_at: datetime
 
 
 # ============================================================
-# User registration
+# User creation
 # ============================================================
 
+
 class UserCreate(BaseModel):
+    """
+    Données nécessaires à la création d'un utilisateur.
+    """
+
     email: EmailStr
+
     password: str = Field(
         min_length=8,
         max_length=128,
@@ -29,18 +42,30 @@ class UserCreate(BaseModel):
 # User login
 # ============================================================
 
+
 class UserLogin(BaseModel):
+    """
+    Données nécessaires à l'authentification.
+    """
+
     email: EmailStr
+
     password: str = Field(
-        min_length=8,
+        min_length=1,
         max_length=128,
     )
 
 
 # ============================================================
-# Authentication token
+# JWT token
 # ============================================================
 
+
 class Token(BaseModel):
+    """
+    Réponse retournée après une authentification réussie.
+    """
+
     access_token: str
-    token_type: str = "bearer"
+
+    token_type: str

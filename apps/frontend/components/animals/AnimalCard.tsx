@@ -1,4 +1,8 @@
-import { Animal } from "@/types/animal";
+import type { Animal } from "@/types/animal";
+
+// ============================================================
+// Props
+// ============================================================
 
 interface Props {
   animal: Animal;
@@ -6,96 +10,148 @@ interface Props {
   onDelete: (id: number) => void;
 }
 
+// ============================================================
+// Component
+// ============================================================
+
 export default function AnimalCard({
   animal,
   onEdit,
   onDelete,
 }: Props) {
   return (
-    <div className="
-      rounded-xl
-      border
-      border-red-900
-      bg-zinc-900
-      p-5
-      shadow-lg
-    ">
-      {/* Nom de l'entité */}
-      <h2 className="
-        text-2xl
-        font-bold
-        text-red-500
-      ">
+    <article
+      className="
+        rounded-xl
+        border
+        border-gray-200
+        bg-white
+        p-5
+        shadow-sm
+        transition
+        hover:shadow-md
+      "
+    >
+      {/* ================================================== */}
+      {/* Name */}
+      {/* ================================================== */}
+
+      <h2 className="text-2xl font-bold text-gray-900">
         {animal.name}
       </h2>
 
-      {/* Catégorie de l'animal */}
-      <span className="
-        inline-block
-        mt-3
-        rounded-full
-        border
-        border-red-500
-        px-3
-        py-1
-        text-sm
-        text-red-300
-      ">
+      {/* ================================================== */}
+      {/* Category */}
+      {/* ================================================== */}
+
+      <span
+        className="
+          mt-3
+          inline-block
+          rounded-full
+          border
+          border-blue-200
+          bg-blue-50
+          px-3
+          py-1
+          text-sm
+          text-blue-700
+        "
+      >
         {animal.category}
       </span>
 
-      {/* Description générale */}
-      <p className="mt-4 text-gray-300">
-        {animal.description}
+      {/* ================================================== */}
+      {/* Description */}
+      {/* ================================================== */}
+
+      <p className="mt-4 text-gray-600">
+        {animal.description ??
+          "Aucune description disponible."}
       </p>
 
+      {/* ================================================== */}
       {/* Habitat */}
+      {/* ================================================== */}
+
       <div className="mt-5">
-        <h3 className="font-bold text-white">
+        <h3 className="font-bold text-gray-900">
           Habitat
         </h3>
 
-        <p className="text-gray-400">
-          {animal.habitat ?? "Information à compléter"}
+        <p className="mt-1 text-gray-500">
+          {animal.habitat ??
+            "Information à compléter"}
         </p>
       </div>
 
-      {/* Particularités */}
+      {/* ================================================== */}
+      {/* Characteristics */}
+      {/* ================================================== */}
+
       <div className="mt-5">
-        <h3 className="font-bold text-white">
+        <h3 className="font-bold text-gray-900">
           Particularités
         </h3>
 
         {animal.characteristics &&
         animal.characteristics.length > 0 ? (
-          <ul className="
-            list-disc
-            ml-5
-            text-gray-400
-          ">
-            {animal.characteristics.map((item, index) => (
-              <li key={index}>
-                {item}
-              </li>
-            ))}
+          <ul
+            className="
+              ml-5
+              mt-1
+              list-disc
+              text-gray-500
+            "
+          >
+            {animal.characteristics.map(
+              (item, index) => (
+                <li key={`${item}-${index}`}>
+                  {item}
+                </li>
+              ),
+            )}
           </ul>
         ) : (
-          <p className="text-gray-400">
+          <p className="mt-1 text-gray-500">
             Information à compléter
           </p>
         )}
       </div>
 
-      {/* Actions CRUD */}
+      {/* ================================================== */}
+      {/* Scientific name */}
+      {/* ================================================== */}
+
+      {animal.scientific_name && (
+        <div className="mt-5">
+          <h3 className="font-bold text-gray-900">
+            Nom scientifique
+          </h3>
+
+          <p className="mt-1 italic text-gray-500">
+            {animal.scientific_name}
+          </p>
+        </div>
+      )}
+
+      {/* ================================================== */}
+      {/* Actions */}
+      {/* ================================================== */}
+
       <div className="mt-6 flex gap-3">
         <button
+          type="button"
           onClick={() => onEdit(animal)}
           className="
             rounded-lg
             bg-blue-600
             px-4
             py-2
+            text-sm
+            font-medium
             text-white
+            transition
             hover:bg-blue-700
           "
         >
@@ -103,19 +159,23 @@ export default function AnimalCard({
         </button>
 
         <button
+          type="button"
           onClick={() => onDelete(animal.id)}
           className="
             rounded-lg
             bg-red-600
             px-4
             py-2
+            text-sm
+            font-medium
             text-white
+            transition
             hover:bg-red-700
           "
         >
           Supprimer
         </button>
       </div>
-    </div>
+    </article>
   );
 }

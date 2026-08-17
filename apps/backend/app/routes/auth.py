@@ -39,7 +39,9 @@ def register(
     """
 
     try:
-        user = register_user(user_data)
+        user = register_user(
+            user_data
+        )
 
         return {
             "id": user["id"],
@@ -70,7 +72,9 @@ def login(
     """
 
     try:
-        return login_user(user_data)
+        return login_user(
+            user_data
+        )
 
     except ValueError as error:
         raise HTTPException(

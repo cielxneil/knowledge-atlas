@@ -1,58 +1,88 @@
-// Représente une entité Animal dans Knowledge Atlas
-// Cette structure prépare la future évolution vers Entity
-// pour gérer :
-// - animaux
-// - insectes
-// - plantes
-// - personnes
-// - lieux
-// - objets historiques
+// ============================================================
+// Knowledge Atlas
+// TypeScript models - Animal
+// ============================================================
 
+/**
+ * Représente un animal récupéré depuis l'API.
+ *
+ * Cette interface prépare l'évolution future de Knowledge Atlas
+ * vers un modèle générique "Entity".
+ */
 export interface Animal {
-
-  // Identifiant unique PostgreSQL
+  /**
+   * Identifiant unique PostgreSQL.
+   */
   id: number;
 
-  // Nom commun
-  // Exemple : Lion, Shark, Eagle
+  /**
+   * Nom commun de l'animal.
+   *
+   * Exemple :
+   * - Lion
+   * - Eagle
+   * - Shark
+   */
   name: string;
 
-  // Domaine biologique
-  // Exemple : Mammifère, Poisson, Insecte
+  /**
+   * Catégorie biologique.
+   *
+   * Exemple :
+   * - Mammifère
+   * - Poisson
+   * - Oiseau
+   */
   category: string;
 
-  // Description générale
+  /**
+   * Description générale.
+   */
   description: string | null;
 
-
-  // Milieu naturel
-  // Exemple : Savane africaine, Océan
+  /**
+   * Milieu naturel.
+   *
+   * Exemple :
+   * - Savane africaine
+   * - Océan
+   * - Forêt tropicale
+   */
   habitat?: string | null;
 
-
-  // Particularités de l'entité
-  // Exemple :
-  // [
-  //  "Prédateur",
-  //  "Vit en groupe"
-  // ]
+  /**
+   * Liste des caractéristiques principales.
+   *
+   * Exemple :
+   * [
+   *   "Prédateur",
+   *   "Vit en groupe"
+   * ]
+   */
   characteristics?: string[];
 
-
-  // Préparation future Knowledge Graph
+  /**
+   * Nom scientifique.
+   *
+   * Prépare la future partie Knowledge Graph.
+   */
   scientific_name?: string | null;
 
-
-  // Préparation image
+  /**
+   * URL de l'image.
+   */
   image_url?: string | null;
-
 }
 
+// ============================================================
+// Create
+// ============================================================
 
-
-// Données envoyées lors de la création
+/**
+ * Données envoyées à l'API lors de la création
+ * d'un nouvel animal.
+ */
 export interface AnimalCreate {
-
   name: string;
 
   description: string;
@@ -62,14 +92,20 @@ export interface AnimalCreate {
   habitat?: string;
 
   characteristics?: string[];
-
 }
 
+// ============================================================
+// Update
+// ============================================================
 
-
-// Données envoyées lors d'une modification
+/**
+ * Données envoyées à l'API lors de la modification
+ * d'un animal existant.
+ *
+ * Tous les champs sont optionnels car l'API peut accepter
+ * une modification partielle.
+ */
 export interface AnimalUpdate {
-
   name?: string;
 
   description?: string;
@@ -79,5 +115,4 @@ export interface AnimalUpdate {
   habitat?: string;
 
   characteristics?: string[];
-
 }

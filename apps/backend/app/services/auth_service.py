@@ -50,6 +50,7 @@ def hash_password(password: str) -> str:
     """
     Hash un mot de passe avec bcrypt.
     """
+
     return pwd_context.hash(password)
 
 
@@ -60,6 +61,7 @@ def verify_password(
     """
     Vérifie qu'un mot de passe correspond à son hash.
     """
+
     return pwd_context.verify(
         plain_password,
         hashed_password,
@@ -70,7 +72,9 @@ def verify_password(
 # User registration
 # ============================================================
 
-def register_user(user_data: UserCreate):
+def register_user(
+    user_data: UserCreate,
+):
     """
     Crée un nouvel utilisateur.
 
@@ -101,7 +105,9 @@ def register_user(user_data: UserCreate):
 # Authentication
 # ============================================================
 
-def authenticate_user(user_data: UserLogin):
+def authenticate_user(
+    user_data: UserLogin,
+):
     """
     Vérifie les identifiants d'un utilisateur.
 
@@ -143,10 +149,11 @@ def create_access_token(
     Génère un JWT pour l'utilisateur.
     """
 
-    expires_at = datetime.now(
-        timezone.utc
-    ) + timedelta(
-        minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+    expires_at = (
+        datetime.now(timezone.utc)
+        + timedelta(
+            minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+        )
     )
 
     payload = {
@@ -166,7 +173,9 @@ def create_access_token(
 # JWT decoding
 # ============================================================
 
-def decode_access_token(token: str) -> dict:
+def decode_access_token(
+    token: str,
+) -> dict:
     """
     Décode et valide un JWT.
 
@@ -193,7 +202,9 @@ def decode_access_token(token: str) -> dict:
 # Login
 # ============================================================
 
-def login_user(user_data: UserLogin):
+def login_user(
+    user_data: UserLogin,
+):
     """
     Authentifie un utilisateur et retourne un JWT.
     """

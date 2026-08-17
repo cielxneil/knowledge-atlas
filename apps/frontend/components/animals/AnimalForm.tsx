@@ -5,33 +5,42 @@ import { useState } from "react";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 
-import { Animal, AnimalCreate } from "@/types/animal";
+import {
+  Animal,
+  AnimalCreate,
+} from "@/types/animal";
 
 interface AnimalFormProps {
   animal?: Animal;
-  onSubmit: (animal: AnimalCreate) => Promise<void>;
+  onSubmit: (
+    animal: AnimalCreate
+  ) => Promise<void>;
 }
 
 export default function AnimalForm({
   animal,
   onSubmit,
 }: AnimalFormProps) {
-
-  // Etat du formulaire de connaissance
+  // État du formulaire
   const [form, setForm] = useState<AnimalCreate>({
     name: animal?.name ?? "",
     description: animal?.description ?? "",
     category: animal?.category ?? "",
     habitat: animal?.habitat ?? "",
-    characteristics: animal?.characteristics ?? [],
+    characteristics:
+      animal?.characteristics ?? [],
   });
 
-  // Champ temporaire pour ajouter une particularité
-  const [characteristic, setCharacteristic] = useState("");
+  // Champ temporaire pour ajouter
+  // une particularité
+  const [characteristic, setCharacteristic] =
+    useState("");
 
   const [loading, setLoading] = useState(false);
 
-  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleChange(
+    e: React.ChangeEvent<HTMLInputElement>
+  ) {
     setForm({
       ...form,
       [e.target.name]: e.target.value,
@@ -39,29 +48,38 @@ export default function AnimalForm({
   }
 
   function addCharacteristic() {
-    if (!characteristic.trim()) return;
+    const value = characteristic.trim();
+
+    if (!value) {
+      return;
+    }
 
     setForm({
       ...form,
       characteristics: [
         ...(form.characteristics ?? []),
-        characteristic,
+        value,
       ],
     });
 
     setCharacteristic("");
   }
 
-  function removeCharacteristic(index: number) {
+  function removeCharacteristic(
+    index: number
+  ) {
     setForm({
       ...form,
-      characteristics: form.characteristics?.filter(
-        (_, i) => i !== index
-      ),
+      characteristics:
+        form.characteristics?.filter(
+          (_, i) => i !== index
+        ),
     });
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(
+    e: React.FormEvent
+  ) {
     e.preventDefault();
 
     try {
@@ -69,6 +87,8 @@ export default function AnimalForm({
 
       await onSubmit(form);
 
+      // Après une création, on vide
+      // le formulaire.
       if (!animal) {
         setForm({
           name: "",
@@ -87,18 +107,24 @@ export default function AnimalForm({
     <form
       onSubmit={handleSubmit}
       className="
+        flex
+        flex-col
+        gap-5
         rounded-xl
         border
         border-red-900
         bg-zinc-900
         p-6
         shadow-lg
-        flex
-        flex-col
-        gap-5
       "
     >
-      <h2 className="text-2xl font-bold text-red-500">
+      <h2
+        className="
+          text-2xl
+          font-bold
+          text-red-500
+        "
+      >
         {animal
           ? "Modifier une connaissance"
           : "Ajouter un animal 🐾"}
@@ -140,24 +166,37 @@ export default function AnimalForm({
       />
 
       <div>
-        <label className="block mb-2 text-white font-semibold">
+        <label
+          className="
+            mb-2
+            block
+            font-semibold
+            text-white
+          "
+        >
           Particularités
         </label>
 
         <div className="flex gap-2">
           <input
             value={characteristic}
-            onChange={(e) => setCharacteristic(e.target.value)}
+            onChange={(e) =>
+              setCharacteristic(
+                e.target.value
+              )
+            }
             placeholder="Ex: Prédateur alpha"
             className="
               flex-1
               rounded-lg
-              bg-black
               border
               border-red-900
+              bg-black
               px-3
               py-2
               text-white
+              outline-none
+              focus:border-red-500
             "
           />
 
@@ -169,6 +208,8 @@ export default function AnimalForm({
               bg-red-600
               px-4
               text-white
+              transition
+              hover:bg-red-700
             "
           >
             +
@@ -176,34 +217,48 @@ export default function AnimalForm({
         </div>
 
         <ul className="mt-3 space-y-2">
-          {form.characteristics?.map((item, index) => (
-            <li
-              key={index}
-              className="
-                flex
-                justify-between
-                rounded-lg
-                bg-black
-                px-3
-                py-2
-                text-gray-300
-              "
-            >
-              {item}
-
-              <button
-                type="button"
-                onClick={() => removeCharacteristic(index)}
-                className="text-red-400"
+          {form.characteristics?.map(
+            (item, index) => (
+              <li
+                key={index}
+                className="
+                  flex
+                  justify-between
+                  rounded-lg
+                  bg-black
+                  px-3
+                  py-2
+                  text-gray-300
+                "
               >
-                ×
-              </button>
-            </li>
-          ))}
+                <span>{item}</span>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    removeCharacteristic(
+                      index
+                    )
+                  }
+                  className="
+                    text-red-400
+                    transition
+                    hover:text-red-300
+                  "
+                  aria-label={`Supprimer ${item}`}
+                >
+                  ×
+                </button>
+              </li>
+            )
+          )}
         </ul>
       </div>
 
-      <Button type="submit" disabled={loading}>
+      <Button
+        type="submit"
+        disabled={loading}
+      >
         {loading
           ? "Enregistrement..."
           : animal

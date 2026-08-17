@@ -33,13 +33,21 @@ export default function AnimalsPage() {
   const [deleteLoading, setDeleteLoading] =
     useState(false);
 
+  // ==========================================================
+  // DELETE
+  // ==========================================================
+
   async function handleDelete() {
-    if (!selectedAnimal) return;
+    if (!selectedAnimal) {
+      return;
+    }
 
     try {
       setDeleteLoading(true);
 
-      await removeAnimal(selectedAnimal.id);
+      await removeAnimal(
+        selectedAnimal.id
+      );
 
       setSelectedAnimal(null);
     } finally {
@@ -47,43 +55,76 @@ export default function AnimalsPage() {
     }
   }
 
+  // ==========================================================
+  // UPDATE
+  // ==========================================================
+
   async function handleUpdate(
     animal: AnimalCreate
   ) {
-    if (!editingAnimal) return;
+    if (!editingAnimal) {
+      return;
+    }
 
-    await editAnimal(editingAnimal.id, animal);
+    await editAnimal(
+      editingAnimal.id,
+      animal
+    );
 
     setEditingAnimal(null);
   }
+
+  // ==========================================================
+  // CREATE
+  // ==========================================================
+
+  async function handleCreate(
+    animal: AnimalCreate
+  ) {
+    await addAnimal(animal);
+  }
+
+  // ==========================================================
+  // RENDER
+  // ==========================================================
 
   return (
     <main
       className="
         min-h-screen
         bg-black
-        text-white
         p-6
+        text-white
         md:p-10
       "
     >
       <div className="mx-auto max-w-7xl">
+
+        {/* ====================================================
+            HEADER
+        ==================================================== */}
+
         <header className="mb-10">
           <h1
             className="
               text-4xl
-              md:text-5xl
               font-bold
               text-red-500
+              md:text-5xl
             "
           >
             Knowledge Atlas 🧠
           </h1>
 
           <p className="mt-3 text-gray-400">
-            Explore la base de connaissances du monde vivant.
+            Explore la base de connaissances
+            du monde vivant.
           </p>
         </header>
+
+        {/* ====================================================
+            ERROR
+        ==================================================== */}
 
         {error && (
           <div
@@ -101,18 +142,26 @@ export default function AnimalsPage() {
           </div>
         )}
 
+        {/* ====================================================
+            CREATE FORM
+        ==================================================== */}
+
         <section className="mb-10">
           <AnimalForm
-            onSubmit={addAnimal}
+            onSubmit={handleCreate}
           />
         </section>
+
+        {/* ====================================================
+            ANIMAL LIST
+        ==================================================== */}
 
         {loading ? (
           <div
             className="
               flex
-              justify-center
               items-center
+              justify-center
               p-20
               text-gray-400
             "
@@ -126,9 +175,10 @@ export default function AnimalsPage() {
               setEditingAnimal(animal)
             }
             onDelete={(id) => {
-              const animal = animals.find(
-                (a) => a.id === id
-              );
+              const animal =
+                animals.find(
+                  (a) => a.id === id
+                );
 
               if (animal) {
                 setSelectedAnimal(animal);
@@ -137,8 +187,14 @@ export default function AnimalsPage() {
           />
         )}
 
+        {/* ====================================================
+            DELETE DIALOG
+        ==================================================== */}
+
         <AnimalDeleteDialog
-          isOpen={selectedAnimal !== null}
+          isOpen={
+            selectedAnimal !== null
+          }
           animalName={
             selectedAnimal?.name ?? ""
           }
@@ -149,8 +205,14 @@ export default function AnimalsPage() {
           onConfirm={handleDelete}
         />
 
+        {/* ====================================================
+            EDIT MODAL
+        ==================================================== */}
+
         <Modal
-          isOpen={editingAnimal !== null}
+          isOpen={
+            editingAnimal !== null
+          }
           onClose={() =>
             setEditingAnimal(null)
           }
@@ -163,6 +225,7 @@ export default function AnimalsPage() {
             />
           )}
         </Modal>
+
       </div>
     </main>
   );

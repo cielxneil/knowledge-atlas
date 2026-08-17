@@ -1,14 +1,29 @@
 from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import (
+    HTTPAuthorizationCredentials,
+    HTTPBearer,
+)
 
-from app.services.auth_service import get_current_user_from_token
+from app.services.auth_service import (
+    get_current_user_from_token,
+)
 
+
+# ============================================================
+# Authentication scheme
+# ============================================================
 
 security = HTTPBearer()
 
 
+# ============================================================
+# Current user dependency
+# ============================================================
+
 def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security),
+    credentials: HTTPAuthorizationCredentials = Depends(
+        security
+    ),
 ):
     """
     Récupère l'utilisateur actuellement authentifié
@@ -18,7 +33,9 @@ def get_current_user(
     token = credentials.credentials
 
     try:
-        return get_current_user_from_token(token)
+        return get_current_user_from_token(
+            token
+        )
 
     except ValueError as error:
         raise HTTPException(
