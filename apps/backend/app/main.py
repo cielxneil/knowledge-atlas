@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.routes.animals import router as animals_router
 from app.routes.auth import router as auth_router
+from app.routes.entities import router as entities_router
+from app.routes.relations import router as relations_router
 
 
 # ============================================================
@@ -12,6 +14,11 @@ from app.routes.auth import router as auth_router
 app = FastAPI(
     title="Knowledge Atlas API",
     version="1.0.0",
+    description=(
+        "API backend for Knowledge Atlas. "
+        "Provides animals, authentication, "
+        "entities and knowledge graph relations."
+    ),
 )
 
 
@@ -35,13 +42,10 @@ app.add_middleware(
 # Routes
 # ============================================================
 
-app.include_router(
-    animals_router
-)
-
-app.include_router(
-    auth_router
-)
+app.include_router(animals_router)
+app.include_router(auth_router)
+app.include_router(entities_router)
+app.include_router(relations_router)
 
 
 # ============================================================
