@@ -1,3 +1,4 @@
+
 from typing import Optional
 
 from pydantic import BaseModel, Field
@@ -34,7 +35,7 @@ class Animal(BaseModel):
     #     "Prédateur",
     #     "Excellent nageur"
     # ]
-    characteristics: list[str] = []
+    characteristics: list[str] = Field(default_factory=list)
 
 
 class AnimalCreate(BaseModel):
@@ -58,7 +59,7 @@ class AnimalCreate(BaseModel):
 
     habitat: Optional[str] = None
 
-    characteristics: list[str] = []
+    characteristics: list[str] = Field(default_factory=list)
 
 
 class AnimalUpdate(BaseModel):

@@ -1,3 +1,4 @@
+
 import os
 from datetime import datetime, timedelta, timezone
 
@@ -233,6 +234,9 @@ def get_current_user_from_token(
 ):
     """
     Récupère l'utilisateur associé à un JWT.
+
+    Retourne uniquement les informations publiques
+    de l'utilisateur, sans son password_hash.
     """
 
     payload = decode_access_token(
@@ -263,4 +267,8 @@ def get_current_user_from_token(
             "Utilisateur introuvable."
         )
 
-    return user
+    return {
+        "id": user["id"],
+        "email": user["email"],
+        "created_at": user["created_at"],
+    }

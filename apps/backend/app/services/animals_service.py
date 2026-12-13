@@ -1,6 +1,8 @@
+
 from typing import Optional
 
-from app.models.animal import Animal
+from app.models.animal import Animal, AnimalCreate, AnimalUpdate
+
 from app.repositories.animals_repository import (
     get_all_animals,
     get_animal_by_id,
@@ -23,8 +25,6 @@ def _build_animal(row: dict) -> Animal:
         category=row.get("category"),
         habitat=row.get("habitat"),
         characteristics=row.get("characteristics") or [],
-        scientific_name=row.get("scientific_name"),
-        image_url=row.get("image_url"),
     )
 
 
@@ -41,7 +41,6 @@ def get_animals() -> list[Animal]:
 def get_animal(animal_id: int) -> Optional[Animal]:
     """
     Retourne un animal à partir de son identifiant.
-
     Retourne None si l'animal n'existe pas.
     """
 
@@ -53,7 +52,7 @@ def get_animal(animal_id: int) -> Optional[Animal]:
     return _build_animal(row)
 
 
-def create_new_animal(data) -> Animal:
+def create_new_animal(data: AnimalCreate) -> Animal:
     """
     Crée un nouvel animal.
     """
@@ -71,21 +70,16 @@ def create_new_animal(data) -> Animal:
 
 def update_existing_animal(
     animal_id: int,
-    data,
+    data: AnimalUpdate,
 ) -> Optional[Animal]:
     """
-    Modifie un animal existant.
-
+    Modifie uniquement les champs transmis.
     Retourne None si l'animal n'existe pas.
     """
 
     row = update_animal(
         animal_id=animal_id,
-        name=data.name,
-        description=data.description,
-        category=data.category,
-        habitat=data.habitat,
-        characteristics=data.characteristics,
+        **data.model_dump(exclude_unset=True),
     )
 
     if row is None:
@@ -97,9 +91,7 @@ def update_existing_animal(
 def delete_existing_animal(animal_id: int) -> bool:
     """
     Supprime un animal.
-
-    Retourne True si l'animal a été supprimé,
-    False s'il n'existait pas.
+    Retourne True si supprimé, False sinon.
     """
 
     deleted = delete_animal(animal_id)
@@ -111,31 +103,16 @@ def delete_existing_animal(animal_id: int) -> bool:
 # Compatibilité avec les anciens noms
 # ---------------------------------------------------------------------------
 
-def add_animal(data) -> Animal:
-    """
-    Ancien nom conservé pour compatibilité.
-    """
-
+def add_animal(data: AnimalCreate) -> Animal:
     return create_new_animal(data)
 
 
 def edit_animal(
     animal_id: int,
-    data,
+    data: AnimalUpdate,
 ) -> Optional[Animal]:
-    """
-    Ancien nom conservé pour compatibilité.
-    """
-
-    return update_existing_animal(
-        animal_id,
-        data,
-    )
+    return update_existing_animal(animal_id, data)
 
 
 def remove_animal(animal_id: int) -> bool:
-    """
-    Ancien nom conservé pour compatibilité.
-    """
-
     return delete_existing_animal(animal_id)

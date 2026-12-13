@@ -1,3 +1,4 @@
+
 import json
 
 from psycopg2.extras import RealDictCursor
@@ -99,7 +100,6 @@ def create_animal(
         )
 
         row = cur.fetchone()
-
         conn.commit()
 
         return row
@@ -113,27 +113,52 @@ def create_animal(
         conn.close()
 
 
-def update_animal(
-    animal_id,
-    name,
-    description,
-    category,
-    habitat,
-    characteristics,
-):
+def update_animal(animal_id: int, **fields):
+    """
+    Met à jour uniquement les champs transmis.
+    Les champs absents restent inchangés.
+    """
+
+    allowed_fields = {
+        "name",
+        "description",
+        "category",
+        "habitat",
+        "characteristics",
+    }
+
+    updates = {
+        key: value
+        for key, value in fields.items()
+        if key in allowed_fields
+    }
+
+    if not updates:
+        return get_animal_by_id(animal_id)
+
+    if "characteristics" in updates:
+        updates["characteristics"] = (
+            json.dumps(updates["characteristics"])
+            if updates["characteristics"] is not None
+            else None
+        )
+
+    set_clause = ", ".join(
+        f"{column} = %s"
+        for column in updates
+    )
+
+    values = list(updates.values())
+    values.append(animal_id)
+
     conn = get_conn()
     cur = conn.cursor(cursor_factory=RealDictCursor)
 
     try:
         cur.execute(
-            """
+            f"""
             UPDATE animals
-            SET
-                name = %s,
-                description = %s,
-                category = %s,
-                habitat = %s,
-                characteristics = %s
+            SET {set_clause}
             WHERE id = %s
             RETURNING
                 id,
@@ -143,20 +168,10 @@ def update_animal(
                 habitat,
                 characteristics
             """,
-            (
-                name,
-                description,
-                category,
-                habitat,
-                json.dumps(characteristics)
-                if characteristics is not None
-                else None,
-                animal_id,
-            ),
+            values,
         )
 
         row = cur.fetchone()
-
         conn.commit()
 
         return row
@@ -184,7 +199,6 @@ def delete_animal(animal_id: int):
         )
 
         deleted = cur.rowcount
-
         conn.commit()
 
         return deleted

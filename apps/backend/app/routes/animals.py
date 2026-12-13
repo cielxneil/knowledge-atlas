@@ -1,6 +1,6 @@
 from typing import List
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.dependencies.auth import get_current_user
 from app.models.animal import Animal, AnimalCreate, AnimalUpdate
@@ -30,7 +30,15 @@ def read_animals():
 
 @router.get("/{animal_id}", response_model=Animal)
 def read_animal(animal_id: int):
-    return get_animal(animal_id)
+    animal = get_animal(animal_id)
+
+    if animal is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Animal introuvable.",
+        )
+
+    return animal
 
 
 # ============================================================
@@ -40,7 +48,7 @@ def read_animal(animal_id: int):
 @router.post(
     "/",
     response_model=Animal,
-    status_code=201,
+    status_code=status.HTTP_201_CREATED,
 )
 def create_animal(
     animal: AnimalCreate,
@@ -55,7 +63,18 @@ def update_animal(
     animal: AnimalUpdate,
     current_user=Depends(get_current_user),
 ):
-    return update_existing_animal(animal_id, animal)
+    updated_animal = update_existing_animal(
+        animal_id,
+        animal,
+    )
+
+    if updated_animal is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Animal introuvable.",
+        )
+
+    return updated_animal
 
 
 @router.delete("/{animal_id}")
@@ -63,4 +82,14 @@ def remove_animal(
     animal_id: int,
     current_user=Depends(get_current_user),
 ):
-    return delete_existing_animal(animal_id)
+    deleted = delete_existing_animal(animal_id)
+
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Animal introuvable.",
+        )
+
+    return {
+        "message": "Animal supprimé avec succès."
+    }
