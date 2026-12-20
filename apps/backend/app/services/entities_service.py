@@ -106,15 +106,17 @@ def update_existing_entity(
     data: EntityUpdate,
 ) -> Optional[Entity]:
     """
-    Met à jour une entité existante.
+    Met à jour uniquement les champs fournis.
+
+    Une description explicitement définie à None
+    permet de supprimer sa valeur.
     """
+
+    updates = data.model_dump(exclude_unset=True)
 
     row = update_entity(
         entity_id=entity_id,
-        type_id=data.type_id,
-        name=data.name,
-        description=data.description,
-        metadata=data.metadata,
+        updates=updates,
     )
 
     if row is None:
@@ -134,9 +136,10 @@ def delete_existing_entity(
     """
     Supprime une entité.
 
-    Retourne True si une entité a été supprimée.
+    Retourne True si une entité a été supprimée,
+    False si elle n'existe pas.
     """
 
     deleted = delete_entity(entity_id)
 
-    return deleted > 0
+    return deleted

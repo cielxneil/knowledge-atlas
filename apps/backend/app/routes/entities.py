@@ -1,6 +1,7 @@
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException
+from psycopg2.errors import ForeignKeyViolation
 
 from app.dependencies.auth import get_current_user
 
@@ -82,7 +83,13 @@ def create_entity_route(
     Crée une nouvelle entité.
     """
 
-    return create_new_entity(entity)
+    try:
+        return create_new_entity(entity)
+    except ForeignKeyViolation:
+        raise HTTPException(
+            status_code=422,
+            detail="The selected entity type does not exist",
+        )
 
 
 @router.put(
@@ -98,10 +105,16 @@ def update_entity_route(
     Met à jour une entité existante.
     """
 
-    updated_entity = update_existing_entity(
-        entity_id,
-        entity,
-    )
+    try:
+        updated_entity = update_existing_entity(
+            entity_id,
+            entity,
+        )
+    except ForeignKeyViolation:
+        raise HTTPException(
+            status_code=422,
+            detail="The selected entity type does not exist",
+        )
 
     if updated_entity is None:
         raise HTTPException(

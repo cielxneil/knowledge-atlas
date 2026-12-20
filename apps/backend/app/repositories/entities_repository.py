@@ -1,3 +1,4 @@
+
 import json
 
 from psycopg2.extras import RealDictCursor
@@ -9,36 +10,31 @@ from app.db.connection import get_conn
 # Get all entities
 # ============================================================
 
-
 def get_all_entities():
     conn = get_conn()
 
-    cur = conn.cursor(
-        cursor_factory=RealDictCursor
-    )
-
     try:
-        cur.execute(
-            """
-            SELECT
-                e.id,
-                e.type_id,
-                et.name AS type_name,
-                e.name,
-                e.description,
-                e.metadata,
-                e.created_at
-            FROM entities e
-            JOIN entity_types et
-                ON et.id = e.type_id
-            ORDER BY e.id
-            """
-        )
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute(
+                """
+                SELECT
+                    e.id,
+                    e.type_id,
+                    et.name AS type_name,
+                    e.name,
+                    e.description,
+                    e.metadata,
+                    e.created_at
+                FROM entities e
+                JOIN entity_types et
+                    ON et.id = e.type_id
+                ORDER BY e.id
+                """
+            )
 
-        return cur.fetchall()
+            return cur.fetchall()
 
     finally:
-        cur.close()
         conn.close()
 
 
@@ -46,44 +42,38 @@ def get_all_entities():
 # Get entity by ID
 # ============================================================
 
-
 def get_entity_by_id(entity_id: int):
     conn = get_conn()
 
-    cur = conn.cursor(
-        cursor_factory=RealDictCursor
-    )
-
     try:
-        cur.execute(
-            """
-            SELECT
-                e.id,
-                e.type_id,
-                et.name AS type_name,
-                e.name,
-                e.description,
-                e.metadata,
-                e.created_at
-            FROM entities e
-            JOIN entity_types et
-                ON et.id = e.type_id
-            WHERE e.id = %s
-            """,
-            (entity_id,),
-        )
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute(
+                """
+                SELECT
+                    e.id,
+                    e.type_id,
+                    et.name AS type_name,
+                    e.name,
+                    e.description,
+                    e.metadata,
+                    e.created_at
+                FROM entities e
+                JOIN entity_types et
+                    ON et.id = e.type_id
+                WHERE e.id = %s
+                """,
+                (entity_id,),
+            )
 
-        return cur.fetchone()
+            return cur.fetchone()
 
     finally:
-        cur.close()
         conn.close()
 
 
 # ============================================================
 # Create entity
 # ============================================================
-
 
 def create_entity(
     type_id: int,
@@ -93,42 +83,60 @@ def create_entity(
 ):
     conn = get_conn()
 
-    cur = conn.cursor(
-        cursor_factory=RealDictCursor
-    )
-
     try:
-        cur.execute(
-            """
-            INSERT INTO entities (
-                type_id,
-                name,
-                description,
-                metadata
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+            cur.execute(
+                """
+                INSERT INTO entities (
+                    type_id,
+                    name,
+                    description,
+                    metadata
+                )
+                VALUES (%s, %s, %s, %s)
+                RETURNING id
+                """,
+                (
+                    type_id,
+                    name,
+                    description,
+                    json.dumps(metadata),
+                ),
             )
-            VALUES (%s, %s, %s, %s)
-            RETURNING id
-            """,
-            (
-                type_id,
-                name,
-                description,
-                json.dumps(metadata),
-            ),
-        )
 
-        row = cur.fetchone()
+            row = cur.fetchone()
+
+            entity_id = row["id"]
+
+            cur.execute(
+                """
+                SELECT
+                    e.id,
+                    e.type_id,
+                    et.name AS type_name,
+                    e.name,
+                    e.description,
+                    e.metadata,
+                    e.created_at
+                FROM entities e
+                JOIN entity_types et
+                    ON et.id = e.type_id
+                WHERE e.id = %s
+                """,
+                (entity_id,),
+            )
+
+            entity = cur.fetchone()
 
         conn.commit()
 
-        return get_entity_by_id(row["id"])
+        return entity
 
     except Exception:
         conn.rollback()
         raise
 
     finally:
-        cur.close()
         conn.close()
 
 
@@ -136,65 +144,101 @@ def create_entity(
 # Update entity
 # ============================================================
 
-
 def update_entity(
     entity_id: int,
-    type_id,
-    name,
-    description,
-    metadata,
+    updates: dict,
 ):
+    """
+    Met à jour uniquement les champs transmis.
+
+    Champ absent :
+        Valeur conservée.
+
+    description = None :
+        Description supprimée.
+    """
+
     conn = get_conn()
 
-    cur = conn.cursor(
-        cursor_factory=RealDictCursor
-    )
-
     try:
-        cur.execute(
-            """
-            UPDATE entities
-            SET
-                type_id = COALESCE(%s, type_id),
-                name = COALESCE(%s, name),
-                description = COALESCE(
-                    %s,
-                    description
-                ),
-                metadata = COALESCE(
-                    %s,
-                    metadata
-                )
-            WHERE id = %s
-            RETURNING id
-            """,
-            (
-                type_id,
-                name,
-                description,
-                json.dumps(metadata)
-                if metadata is not None
-                else None,
-                entity_id,
-            ),
-        )
+        allowed_fields = {
+            "type_id",
+            "name",
+            "description",
+            "metadata",
+        }
 
-        row = cur.fetchone()
+        updates = {
+            key: value
+            for key, value in updates.items()
+            if key in allowed_fields
+        }
 
-        if row is None:
-            conn.rollback()
-            return None
+        updates = {
+            key: value
+            for key, value in updates.items()
+            if value is not None or key == "description"
+        }
+
+        with conn.cursor(cursor_factory=RealDictCursor) as cur:
+
+            if updates:
+
+                fields = []
+                values = []
+
+                for key, value in updates.items():
+
+                    fields.append(f"{key} = %s")
+
+                    if key == "metadata":
+                        value = json.dumps(value)
+
+                    values.append(value)
+
+                values.append(entity_id)
+
+                query = f"""
+                    UPDATE entities
+                    SET {", ".join(fields)}
+                    WHERE id = %s
+                """
+
+                cur.execute(query, tuple(values))
+
+                if cur.rowcount == 0:
+                    conn.rollback()
+                    return None
+
+            cur.execute(
+                """
+                SELECT
+                    e.id,
+                    e.type_id,
+                    et.name AS type_name,
+                    e.name,
+                    e.description,
+                    e.metadata,
+                    e.created_at
+                FROM entities e
+                JOIN entity_types et
+                    ON et.id = e.type_id
+                WHERE e.id = %s
+                """,
+                (entity_id,),
+            )
+
+            entity = cur.fetchone()
 
         conn.commit()
 
-        return get_entity_by_id(row["id"])
+        return entity
 
     except Exception:
         conn.rollback()
         raise
 
     finally:
-        cur.close()
         conn.close()
 
 
@@ -202,22 +246,20 @@ def update_entity(
 # Delete entity
 # ============================================================
 
-
 def delete_entity(entity_id: int):
     conn = get_conn()
 
-    cur = conn.cursor()
-
     try:
-        cur.execute(
-            """
-            DELETE FROM entities
-            WHERE id = %s
-            """,
-            (entity_id,),
-        )
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                DELETE FROM entities
+                WHERE id = %s
+                """,
+                (entity_id,),
+            )
 
-        deleted = cur.rowcount
+            deleted = cur.rowcount
 
         conn.commit()
 
@@ -228,5 +270,4 @@ def delete_entity(entity_id: int):
         raise
 
     finally:
-        cur.close()
         conn.close()
